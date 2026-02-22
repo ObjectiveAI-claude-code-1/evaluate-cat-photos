@@ -1,0 +1,102 @@
+{
+  "type": "vector.function",
+  "input_schema": {
+    "type": "array",
+    "description": "An array of cat photos to be ranked",
+    "minItems": 2,
+    "maxItems": 100,
+    "items": {
+      "type": "object",
+      "description": "A cat photo with its URL and optional metadata",
+      "properties": {
+        "url": {
+          "type": "string",
+          "description": "The URL or file path to the cat photo image"
+        },
+        "title": {
+          "type": "string",
+          "description": "An optional title or label for the photo"
+        },
+        "photographer": {
+          "type": "string",
+          "description": "An optional credit to the photographer"
+        }
+      },
+      "required": [
+        "url"
+      ]
+    }
+  },
+  "output_length": {
+    "$starlark": "len(input)"
+  },
+  "input_split": {
+    "$starlark": "[[photo] for photo in input]"
+  },
+  "input_merge": {
+    "$starlark": "[photo_array[0] for photo_array in input]"
+  },
+  "tasks": [
+    {
+      "type": "vector.completion",
+      "messages": [
+        {
+          "role": "user",
+          "content": [
+            {
+              "type": "text",
+              "text": "Assess and rank these cat photographs based on how well the cat functions as the clear, undeniable focal point. The cat should dominate the viewer's attention through its size, positioning, lighting, contrast, or focus. Which photographs most brilliantly establish the cat as the primary visual anchor?"
+            }
+          ]
+        }
+      ],
+      "responses": {
+        "$starlark": "[[{\"type\": \"text\", \"text\": x.get(\"title\", x.get(\"url\", \"Photo\"))}] for x in input]"
+      },
+      "output": {
+        "$starlark": "output['scores']"
+      }
+    },
+    {
+      "type": "vector.completion",
+      "messages": [
+        {
+          "role": "user",
+          "content": [
+            {
+              "type": "text",
+              "text": "Evaluate these cat photographs for narrative clarity and emotional resonance. Each photograph should tell something meaningful about the cat pictured—its character, mood, personality, or relationship to its environment. Which images most effectively convey a compelling story about their feline subject?"
+            }
+          ]
+        }
+      ],
+      "responses": {
+        "$starlark": "[[{\"type\": \"text\", \"text\": x.get(\"title\", x.get(\"url\", \"Photo\"))}] for x in input]"
+      },
+      "output": {
+        "$starlark": "output['scores']"
+      }
+    },
+    {
+      "type": "vector.completion",
+      "messages": [
+        {
+          "role": "user",
+          "content": [
+            {
+              "type": "text",
+              "text": "Review these cat photographs for evidence of deliberate compositional mastery. The photographer should have made intentional choices in framing, positioning, lighting, and background selection that serve to elevate the cat as the primary subject. Which photographs demonstrate the most skillful photographic decision-making in service of their feline subject?"
+            }
+          ]
+        }
+      ],
+      "responses": {
+        "$starlark": "[[{\"type\": \"text\", \"text\": x.get(\"title\", x.get(\"url\", \"Photo\"))}] for x in input]"
+      },
+      "output": {
+        "$starlark": "output['scores']"
+      }
+    }
+  ],
+  "description": "Ranks cat photographs based on their effectiveness as visual compositions. Evaluates subject prominence (how dominantly the cat commands attention), narrative clarity (what the image conveys about the cat's character), and compositional intention (whether the photographer made deliberate choices serving the cat as the primary subject)."
+}
